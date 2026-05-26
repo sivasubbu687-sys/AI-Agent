@@ -5,6 +5,8 @@ if (-not $env:GH_TOKEN -or $env:GH_TOKEN -eq "") {
 
 $token = $env:GH_TOKEN
 $headers = @{ Authorization = "Bearer $token"; 'User-Agent' = 'upload-script'; Accept = 'application/vnd.github+json' }
+$owner = 'sivasubbu687-sys'
+$repoName = 'AI-Agent'
 
 try {
   $user = Invoke-RestMethod -Uri 'https://api.github.com/user' -Headers $headers
@@ -13,14 +15,25 @@ try {
   exit 1
 }
 
-$body = @{ name = 'AI-Agent'; private = $false; description = 'Uploaded from local project' } | ConvertTo-Json
+if ($user.login -ne $owner) {
+  Write-Output "WRONG_ACCOUNT:$($user.login)"
+  Write-Output "Use a GH_TOKEN created from https://github.com/$owner"
+  exit 1
+}
+
+$body = @{ name = $repoName; private = $false; description = 'Uploaded from local project' } | ConvertTo-Json
 
 try {
   $repo = Invoke-RestMethod -Uri 'https://api.github.com/user/repos' -Method Post -Headers $headers -Body $body -ContentType 'application/json'
 } catch {
-  Write-Output "REPO_CREATE_FAILED"
-  Write-Output $_.Exception.Message
-  exit 1
+  try {
+    $repo = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repoName" -Headers $headers
+    Write-Output "REPO_ALREADY_EXISTS:$($repo.html_url)"
+  } catch {
+    Write-Output "REPO_CREATE_FAILED"
+    Write-Output $_.Exception.Message
+    exit 1
+  }
 }
 
 git remote remove origin 2>$null
