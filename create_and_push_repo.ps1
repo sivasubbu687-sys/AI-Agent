@@ -44,6 +44,7 @@ try {
 git remote remove origin 2>$null
 git remote add origin $repo.clone_url
 git branch -M main
+git fetch origin main
 $basicAuth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$token"))
 git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $basicAuth" push --force-with-lease -u origin main
 
