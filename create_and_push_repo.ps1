@@ -44,6 +44,7 @@ try {
 git remote remove origin 2>$null
 git remote add origin $repo.clone_url
 git branch -M main
-git -c "http.https://github.com/.extraheader=AUTHORIZATION: bearer $token" push -u origin main
+$basicAuth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$token"))
+git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $basicAuth" push -u origin main
 
-Write-Output "REPO_CREATED:$($repo.html_url)"
+Write-Output "REPO_READY:$($repo.html_url)"
