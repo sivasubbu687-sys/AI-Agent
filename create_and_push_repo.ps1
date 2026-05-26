@@ -26,12 +26,17 @@ $body = @{ name = $repoName; private = $false; description = 'Uploaded from loca
 try {
   $repo = Invoke-RestMethod -Uri 'https://api.github.com/user/repos' -Method Post -Headers $headers -Body $body -ContentType 'application/json'
 } catch {
+  $createError = $_
   try {
     $repo = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repoName" -Headers $headers
     Write-Output "REPO_ALREADY_EXISTS:$($repo.html_url)"
   } catch {
     Write-Output "REPO_CREATE_FAILED"
-    Write-Output $_.Exception.Message
+    Write-Output $createError.Exception.Message
+    if ($createError.ErrorDetails.Message) {
+      Write-Output $createError.ErrorDetails.Message
+    }
+    Write-Output "Check that your token belongs to $owner and has permission to create public repositories."
     exit 1
   }
 }
